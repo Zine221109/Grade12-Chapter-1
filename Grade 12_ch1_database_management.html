@@ -1,0 +1,977 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Chapter 1: Database Management – Grade 12 IT</title>
+<link href="https://fonts.googleapis.com/css2?family=Righteous&family=Outfit:wght@300;400;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:      #0a1628;
+  --surface: #0f2040;
+  --card:    #152848;
+  --border:  #1e3a5f;
+  --lime:    #c8f135;
+  --cyan:    #00d4ff;
+  --orange:  #ff7b3a;
+  --pink:    #ff4d9e;
+  --purple:  #9b5de5;
+  --green:   #2ecc71;
+  --text:    #e2eeff;
+  --muted:   #6b8cad;
+}
+
+*{box-sizing:border-box;margin:0;padding:0;}
+html{scroll-behavior:smooth;}
+body{background:var(--bg);color:var(--text);font-family:'Outfit',sans-serif;min-height:100vh;overflow-x:hidden;}
+
+/* ANIMATED GRID BG */
+body::before{
+  content:'';position:fixed;inset:0;z-index:0;
+  background-image:
+    linear-gradient(rgba(0,212,255,0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0,212,255,0.04) 1px, transparent 1px);
+  background-size:48px 48px;
+  pointer-events:none;
+}
+
+/* HERO */
+.hero{
+  position:relative;z-index:2;
+  padding:56px 20px 44px;
+  text-align:center;
+  background:linear-gradient(180deg,rgba(0,212,255,0.08) 0%,transparent 100%);
+  border-bottom:1px solid var(--border);
+}
+.badge{
+  display:inline-flex;align-items:center;gap:8px;
+  background:rgba(200,241,53,0.12);border:1px solid rgba(200,241,53,0.35);
+  color:var(--lime);font-family:'JetBrains Mono',monospace;
+  font-size:0.72rem;letter-spacing:0.14em;text-transform:uppercase;
+  padding:7px 18px;border-radius:30px;margin-bottom:24px;
+}
+.badge::before{content:'▶';font-size:0.6rem;}
+
+.hero h1{
+  font-family:'Righteous',cursive;
+  font-size:clamp(2rem,6vw,3.8rem);
+  line-height:1.05;margin-bottom:18px;
+  background:linear-gradient(135deg,#fff 20%,var(--cyan) 55%,var(--lime) 90%);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+}
+.hero p{color:var(--muted);font-size:1rem;max-width:580px;margin:0 auto 28px;line-height:1.75;}
+
+.pill-row{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;max-width:680px;margin:0 auto;}
+.pill{
+  background:rgba(255,255,255,0.05);border:1px solid var(--border);
+  border-radius:30px;padding:6px 16px;font-size:0.8rem;color:var(--cyan);
+}
+
+/* NAV */
+.nav{
+  position:sticky;top:0;z-index:50;
+  background:rgba(10,22,40,0.95);backdrop-filter:blur(14px);
+  border-bottom:1px solid var(--border);
+  display:flex;gap:0;overflow-x:auto;scrollbar-width:none;
+  padding:0 12px;
+}
+.nav::-webkit-scrollbar{display:none;}
+.ntab{
+  flex-shrink:0;background:none;border:none;cursor:pointer;
+  color:var(--muted);font-family:'Outfit',sans-serif;font-weight:700;
+  font-size:0.84rem;padding:15px 18px;
+  border-bottom:3px solid transparent;transition:all .2s;white-space:nowrap;
+}
+.ntab:hover{color:var(--text);}
+.ntab.on{color:var(--lime);border-bottom-color:var(--lime);}
+
+/* PROGRESS */
+.prog-wrap{max-width:920px;margin:14px auto;padding:0 20px;position:relative;z-index:2;}
+.prog-track{background:rgba(255,255,255,0.07);border-radius:30px;height:5px;overflow:hidden;}
+.prog-fill{height:100%;border-radius:30px;background:linear-gradient(90deg,var(--purple),var(--cyan),var(--lime));transition:width .5s ease;}
+
+/* SECTIONS */
+.sec{display:none;animation:fadeup .35s ease;}
+.sec.on{display:block;}
+@keyframes fadeup{from{opacity:0;transform:translateY(14px);}to{opacity:1;transform:translateY(0);}}
+
+.wrap{max-width:920px;margin:0 auto;padding:36px 20px 80px;position:relative;z-index:2;}
+
+/* HEADING */
+.sh{font-family:'Righteous',cursive;font-size:1.8rem;margin-bottom:6px;}
+.ss{color:var(--muted);font-size:.93rem;margin-bottom:28px;line-height:1.65;}
+
+/* CARDS */
+.card{
+  background:var(--card);border:1px solid var(--border);
+  border-radius:16px;padding:26px 30px;margin-bottom:20px;
+  position:relative;overflow:hidden;
+}
+.card.lime-l::before,.card.cyan-l::before,.card.orange-l::before,
+.card.pink-l::before,.card.purple-l::before,.card.green-l::before{
+  content:'';position:absolute;top:0;left:0;width:4px;height:100%;
+}
+.card.lime-l::before{background:var(--lime);}
+.card.cyan-l::before{background:var(--cyan);}
+.card.orange-l::before{background:var(--orange);}
+.card.pink-l::before{background:var(--pink);}
+.card.purple-l::before{background:var(--purple);}
+.card.green-l::before{background:var(--green);}
+
+.ct{font-family:'Outfit',sans-serif;font-size:1.05rem;font-weight:700;margin-bottom:12px;display:flex;align-items:center;gap:10px;}
+.ci{font-size:1.35rem;}
+.card p,.card li{color:#9bb8d8;line-height:1.75;font-size:.93rem;}
+.card ul{padding-left:20px;}
+.card ul li{margin-bottom:6px;}
+
+/* GRID 2 */
+.g2{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:16px;margin-bottom:22px;}
+
+/* COLLECTION METHOD CARDS */
+.mc{
+  background:var(--card);border:1px solid var(--border);
+  border-radius:14px;padding:20px;cursor:pointer;
+  transition:transform .2s,border-color .2s,box-shadow .2s;
+}
+.mc:hover{transform:translateY(-4px);border-color:var(--cyan);box-shadow:0 10px 30px rgba(0,212,255,0.12);}
+.mc-tag{font-family:'JetBrains Mono',monospace;font-size:.68rem;color:var(--lime);letter-spacing:.1em;text-transform:uppercase;margin-bottom:8px;}
+.mc h3{font-weight:700;font-size:.97rem;margin-bottom:7px;}
+.mc p{font-size:.83rem;color:var(--muted);line-height:1.6;}
+.mc .mc-ex{margin-top:10px;font-size:.78rem;font-family:'JetBrains Mono',monospace;color:var(--cyan);background:rgba(0,212,255,0.07);padding:5px 10px;border-radius:6px;display:inline-block;}
+
+/* HIGHLIGHT BOXES */
+.callout{
+  border-radius:12px;padding:15px 18px;margin:16px 0;
+  font-size:.88rem;line-height:1.7;display:flex;gap:12px;align-items:flex-start;
+}
+.callout.lime{background:rgba(200,241,53,.08);border:1px solid rgba(200,241,53,.25);color:#d8f55c;}
+.callout.cyan{background:rgba(0,212,255,.07);border-left:3px solid var(--cyan);border-radius:0 10px 10px 0;color:#7ee8f8;}
+.callout.orange{background:rgba(255,123,58,.08);border:1px solid rgba(255,123,58,.25);color:#ffb07a;}
+.callout.pink{background:rgba(255,77,158,.08);border:1px solid rgba(255,77,158,.25);color:#ff99cc;}
+.callout-icon{font-size:1.25rem;flex-shrink:0;}
+
+/* COMPARE TABLE */
+.cmp{width:100%;border-collapse:collapse;font-size:.88rem;margin:16px 0;border-radius:12px;overflow:hidden;}
+.cmp th{background:var(--purple);color:#fff;padding:11px 16px;text-align:left;font-weight:700;font-size:.82rem;}
+.cmp td{background:var(--surface);color:var(--text);padding:10px 16px;border-bottom:1px solid var(--border);}
+.cmp tr:last-child td{border-bottom:none;}
+.cmp tr:hover td{background:var(--card);}
+
+/* PROCESS STEPPER */
+.ps-nav{display:flex;gap:0;margin-bottom:22px;flex-wrap:wrap;}
+.ps-btn{
+  background:var(--surface);border:1px solid var(--border);
+  color:var(--muted);padding:10px 22px;
+  font-family:'Outfit',sans-serif;font-size:.84rem;font-weight:700;
+  cursor:pointer;transition:all .2s;
+}
+.ps-btn:first-child{border-radius:10px 0 0 10px;}
+.ps-btn:last-child{border-radius:0 10px 10px 0;}
+.ps-btn.on{background:var(--lime);color:#0a1628;border-color:var(--lime);}
+.ps-btn:hover:not(.on){background:var(--card);color:var(--text);}
+.ps-step{display:none;}
+.ps-step.on{display:block;animation:fadeup .3s ease;}
+
+/* SHIELD / PROTECTION GRID */
+.shield-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px;margin-bottom:22px;}
+.shield-card{
+  background:var(--card);border:1px solid var(--border);
+  border-radius:14px;padding:18px;text-align:center;
+  transition:transform .2s,box-shadow .2s;cursor:pointer;
+}
+.shield-card:hover{transform:translateY(-4px);box-shadow:0 10px 26px rgba(0,0,0,.3);}
+.shield-icon{font-size:2rem;margin-bottom:8px;display:block;}
+.shield-name{font-weight:700;font-size:.92rem;margin-bottom:6px;}
+.shield-desc{font-size:.8rem;color:var(--muted);line-height:1.5;}
+.shield-expanded{display:none;margin-top:10px;font-size:.82rem;color:var(--cyan);line-height:1.55;text-align:left;border-top:1px solid var(--border);padding-top:10px;}
+
+/* QUIZ */
+.qbox{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:24px;margin-bottom:18px;}
+.qtext{font-weight:700;font-size:.98rem;margin-bottom:16px;line-height:1.5;}
+.qopts{display:flex;flex-direction:column;gap:10px;}
+.qopt{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:10px;padding:12px 16px;cursor:pointer;
+  font-size:.88rem;text-align:left;color:var(--text);
+  font-family:'Outfit',sans-serif;transition:all .2s;
+  display:flex;align-items:center;gap:10px;
+}
+.qopt:hover{border-color:var(--cyan);background:rgba(0,212,255,.06);}
+.qopt.right{border-color:var(--green);background:rgba(46,204,113,.1);color:var(--green);}
+.qopt.wrong{border-color:var(--pink);background:rgba(255,77,158,.1);color:var(--pink);}
+.qopt:disabled{pointer-events:none;}
+.qfb{margin-top:12px;padding:12px 16px;border-radius:10px;font-size:.88rem;line-height:1.6;display:none;}
+.qfb.show{display:block;}
+.qfb.right{background:rgba(46,204,113,.1);border:1px solid var(--green);color:var(--green);}
+.qfb.wrong{background:rgba(255,77,158,.1);border:1px solid var(--pink);color:var(--pink);}
+
+.score-banner{
+  background:var(--card);border:1px solid var(--border);
+  border-radius:14px;padding:28px;text-align:center;margin-bottom:28px;display:none;
+}
+.score-banner.show{display:block;}
+.score-big{
+  font-family:'Righteous',cursive;font-size:3.5rem;
+  background:linear-gradient(135deg,var(--lime),var(--cyan));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+}
+
+/* SUMMARY */
+.sum-item{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:18px;}
+.sum-label{font-family:'JetBrains Mono',monospace;font-size:.68rem;color:var(--orange);letter-spacing:.12em;text-transform:uppercase;margin-bottom:6px;}
+.sum-title{font-weight:700;font-size:.98rem;margin-bottom:6px;}
+.sum-item p{font-size:.82rem;color:var(--muted);line-height:1.55;}
+
+/* WAREHOUSE DIAGRAM */
+.wh-flow{
+  display:flex;flex-wrap:wrap;gap:10px;align-items:center;
+  justify-content:center;margin:20px 0;
+}
+.wh-source{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:10px;padding:10px 14px;font-size:.8rem;
+  font-family:'JetBrains Mono',monospace;color:var(--lime);
+  text-align:center;min-width:80px;
+}
+.wh-arrow{color:var(--muted);font-size:1.2rem;}
+.wh-center{
+  background:linear-gradient(135deg,rgba(155,93,229,.2),rgba(0,212,255,.15));
+  border:1px solid var(--purple);border-radius:14px;
+  padding:18px 24px;text-align:center;
+}
+.wh-center .wh-title{font-family:'Righteous',cursive;font-size:1.1rem;color:var(--cyan);margin-bottom:4px;}
+.wh-center .wh-sub{font-size:.75rem;color:var(--muted);font-family:'JetBrains Mono',monospace;}
+
+/* BTN */
+.btn{display:inline-block;cursor:pointer;padding:11px 26px;border-radius:30px;font-family:'Outfit',sans-serif;font-size:.88rem;font-weight:700;border:none;transition:all .2s;text-decoration:none;}
+.btn-lime{background:var(--lime);color:#0a1628;}
+.btn-lime:hover{transform:translateY(-2px);box-shadow:0 6px 20px rgba(200,241,53,.35);}
+.btn-out{background:none;border:2px solid var(--border);color:var(--text);}
+.btn-out:hover{border-color:var(--cyan);color:var(--cyan);}
+
+hr.div{border:none;border-top:1px solid var(--border);margin:26px 0;}
+
+code{font-family:'JetBrains Mono',monospace;background:rgba(155,93,229,.18);color:var(--purple);padding:2px 7px;border-radius:5px;font-size:.87em;}
+
+@media(max-width:600px){.wrap{padding:24px 14px 60px;}.card{padding:18px 16px;}}
+::-webkit-scrollbar{width:6px;height:6px;}
+::-webkit-scrollbar-track{background:var(--bg);}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px;}
+</style>
+</head>
+<body>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="badge">Grade 12 IT · Term 1 · Chapter 1</div>
+  <h1>Database Management</h1>
+  <p>Discover how the world collects, stores, analyses and protects data — from your Gautrain tap to Facebook's algorithms.</p>
+  <div class="pill-row">
+    <div class="pill">📋 Data Collection</div>
+    <div class="pill">🏭 Data Warehousing</div>
+    <div class="pill">⛏️ Data Mining</div>
+    <div class="pill">🔐 Caring for Data</div>
+  </div>
+</div>
+
+<!-- NAV -->
+<nav class="nav" id="mainNav">
+  <button class="ntab on"  onclick="go('intro')">🏠 Intro</button>
+  <button class="ntab"     onclick="go('collection')">📋 Data Collection</button>
+  <button class="ntab"     onclick="go('warehousing')">🏭 Warehousing</button>
+  <button class="ntab"     onclick="go('mining')">⛏️ Data Mining</button>
+  <button class="ntab"     onclick="go('caring')">🔐 Caring for Data</button>
+  <button class="ntab"     onclick="go('quiz')">🎯 Quiz</button>
+  <button class="ntab"     onclick="go('summary')">📋 Summary</button>
+</nav>
+
+<!-- PROGRESS -->
+<div class="prog-wrap">
+  <div class="prog-track"><div class="prog-fill" id="pf" style="width:14%"></div></div>
+</div>
+
+<!-- ═══════════════════════════════════════════ -->
+<!-- INTRO                                       -->
+<!-- ═══════════════════════════════════════════ -->
+<div class="sec on" id="sec-intro">
+  <div class="wrap">
+    <div class="sh">Welcome to Chapter 1 🚀</div>
+    <div class="ss">Before we get to the new stuff, let's lock in what we already know about databases and DBMS.</div>
+
+    <div class="g2">
+      <div class="card cyan-l">
+        <div class="ct"><span class="ci">💾</span>What is Data?</div>
+        <p><strong>Data</strong> is unprocessed numbers, facts or signals. Computers process and organise data into meaningful <strong>information</strong>. One way data is shared is through letters and characters.</p>
+      </div>
+      <div class="card lime-l">
+        <div class="ct"><span class="ci">🗄️</span>What is a Database?</div>
+        <p>A database is a <strong>collection of organised data</strong>. It is the single most important tool used by programmers and web developers — storing everything from status updates to passwords.</p>
+      </div>
+    </div>
+
+    <div class="card orange-l">
+      <div class="ct"><span class="ci">🛠️</span>Database Management Software (DBMS)</div>
+      <p>DBMS is software responsible for <strong>creating databases, managing tables and controlling data security</strong>.</p>
+      <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:14px;">
+        <span style="background:rgba(255,123,58,.12);border:1px solid rgba(255,123,58,.3);color:var(--orange);padding:5px 14px;border-radius:20px;font-size:.82rem;font-family:'JetBrains Mono',monospace;">Microsoft SQL Server</span>
+        <span style="background:rgba(255,123,58,.12);border:1px solid rgba(255,123,58,.3);color:var(--orange);padding:5px 14px;border-radius:20px;font-size:.82rem;font-family:'JetBrains Mono',monospace;">Microsoft Access</span>
+        <span style="background:rgba(255,123,58,.12);border:1px solid rgba(255,123,58,.3);color:var(--orange);padding:5px 14px;border-radius:20px;font-size:.82rem;font-family:'JetBrains Mono',monospace;">MySQL</span>
+        <span style="background:rgba(255,123,58,.12);border:1px solid rgba(255,123,58,.3);color:var(--orange);padding:5px 14px;border-radius:20px;font-size:.82rem;font-family:'JetBrains Mono',monospace;">SQLite</span>
+        <span style="background:rgba(255,123,58,.12);border:1px solid rgba(255,123,58,.3);color:var(--orange);padding:5px 14px;border-radius:20px;font-size:.82rem;font-family:'JetBrains Mono',monospace;">PostgreSQL</span>
+      </div>
+    </div>
+
+    <div class="callout lime">
+      <span class="callout-icon">🎯</span>
+      <span><strong>Chapter Goal:</strong> You'll learn HOW data gets INTO databases (collection), how it's combined across many databases (warehousing), how we find hidden patterns (mining), and how we protect it all (caring for data).</span>
+    </div>
+
+    <div class="callout cyan">
+      <span class="callout-icon">💡</span>
+      <span><strong>Did you know?</strong> Every time you tap your Gautrain card, swipe your Clicks ClubCard, or scroll TikTok, you are automatically adding data to a massive database without even typing a single letter!</span>
+    </div>
+
+    <button class="btn btn-lime" onclick="go('collection')">Start: Unit 1.1 – Data Collection →</button>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════ -->
+<!-- UNIT 1.1: DATA COLLECTION                  -->
+<!-- ═══════════════════════════════════════════ -->
+<div class="sec" id="sec-collection">
+  <div class="wrap">
+    <div class="sh">📋 Unit 1.1: Data Collection</div>
+    <div class="ss">In Grade 11 you added data manually — slow and error-prone! Real-world databases capture data <em>automatically</em> using five clever techniques. Click each card to learn more!</div>
+
+    <div class="g2">
+      <div class="mc" onclick="flipCard(this,'forms')">
+        <div class="mc-tag">Method 1</div>
+        <h3>📝 Web Forms</h3>
+        <p>Online interactive pages that allow for user input — the digital version of a paper form.</p>
+        <span class="mc-ex">e.g. School enrolment form, banking app</span>
+      </div>
+      <div class="mc" onclick="flipCard(this,'rfid')">
+        <div class="mc-tag">Method 2</div>
+        <h3>📡 Tags & RFID</h3>
+        <p>Tiny chips that transmit a radio frequency. When scanned, info is read and added to a database.</p>
+        <span class="mc-ex">e.g. Gautrain card, e-toll gantry</span>
+      </div>
+      <div class="mc" onclick="flipCard(this,'sensor')">
+        <div class="mc-tag">Method 3</div>
+        <h3>🌡️ Digital Sensors</h3>
+        <p>Electronic sensors that detect and transmit data like temperature, motion, humidity or light.</p>
+        <span class="mc-ex">e.g. Smart home sensors, weather stations</span>
+      </div>
+      <div class="mc" onclick="flipCard(this,'invisible')">
+        <div class="mc-tag">Method 4</div>
+        <h3>👻 Invisible Online Collection</h3>
+        <p>Data captured automatically without you knowing — cookies, browsing history, ad tracking.</p>
+        <span class="mc-ex">e.g. YouTube watch history, Facebook likes</span>
+      </div>
+      <div class="mc" onclick="flipCard(this,'transaction')">
+        <div class="mc-tag">Method 5</div>
+        <h3>💳 Transaction Tracking</h3>
+        <p>Every card swipe or online purchase is automatically recorded in a corporate database.</p>
+        <span class="mc-ex">e.g. Clicks ClubCard, credit card statement</span>
+      </div>
+      <div class="mc" onclick="flipCard(this,'location')">
+        <div class="mc-tag">Method 6</div>
+        <h3>📍 Location-Based Data</h3>
+        <p>Data that shows where things are — static maps or dynamic tracking using GPS.</p>
+        <span class="mc-ex">e.g. Uber, Google Maps, Pokémon GO</span>
+      </div>
+    </div>
+
+    <!-- Detail panel -->
+    <div id="detailPanel" class="card purple-l" style="display:none;margin-bottom:24px;">
+      <div id="detailContent"></div>
+    </div>
+
+    <hr class="div">
+
+    <div class="card pink-l">
+      <div class="ct"><span class="ci">🚉</span>South African Spotlight: The Gautrain & E-Tolls</div>
+      <p style="margin-bottom:12px;">The <strong>Gautrain</strong> uses RFID cards to let passengers board trains. Each trip is recorded in a database and the fare is automatically deducted from the user's balance.</p>
+      <p>The <strong>e-toll gantry</strong> system used a combination of cameras and RFID readers to automatically record any car passing through, then generate an invoice at the end of the month — no human data-capturing needed!</p>
+    </div>
+
+    <div class="callout orange">
+      <span class="callout-icon">🍪</span>
+      <span><strong>What's a Cookie?</strong> A message your browser stores from a web server. Next time you visit the same site, your browser sends it back — identifying you. This is how Amazon knows what you were browsing last week!</span>
+    </div>
+
+    <div class="card green-l" style="margin-bottom:20px;">
+      <div class="ct"><span class="ci">🔄</span>Transaction Processing — The "All or Nothing" Rule</div>
+      <p style="margin-bottom:12px;">When money moves between bank accounts, <strong>many database steps happen together as one transaction</strong>. If any single step fails, the <em>entire transaction is rolled back</em> — as if it never happened.</p>
+      <div class="callout cyan" style="margin:0;">
+        <span class="callout-icon">🏦</span>
+        <span>Example: You transfer R500 to a friend. Your account is debited, but the internet drops before their account is credited. The transaction is rolled back — your R500 returns! Without this, money could vanish forever.</span>
+      </div>
+    </div>
+
+    <button class="btn btn-lime" onclick="go('warehousing')">Next: Unit 1.2 – Data Warehousing →</button>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════ -->
+<!-- UNIT 1.2: DATA WAREHOUSING                 -->
+<!-- ═══════════════════════════════════════════ -->
+<div class="sec" id="sec-warehousing">
+  <div class="wrap">
+    <div class="sh">🏭 Unit 1.2: Data Warehousing</div>
+    <div class="ss">Imagine a massive physical warehouse that stores products from many factories. A <em>data warehouse</em> does the same — but with data from many different databases!</div>
+
+    <div class="card lime-l">
+      <div class="ct"><span class="ci">🏭</span>What is Data Warehousing?</div>
+      <p>Data warehousing is a technique for <strong>storing data from more than one database</strong>. Unlike regular databases where data is normalised, a data warehouse stores data in a <strong>non-normalised way</strong> — meaning there may be some redundancy, but this allows for easier and faster analysis.</p>
+    </div>
+
+    <!-- Flow diagram -->
+    <div style="font-weight:700;font-size:.95rem;margin-bottom:14px;color:var(--cyan);">📊 How Data Flows Into a Warehouse:</div>
+    <div class="wh-flow">
+      <div style="display:flex;flex-direction:column;gap:8px;">
+        <div class="wh-source">CRM System</div>
+        <div class="wh-source">Billing DB</div>
+        <div class="wh-source">ERP System</div>
+        <div class="wh-source">Flat Files</div>
+        <div class="wh-source">Other Sources</div>
+      </div>
+      <div style="display:flex;flex-direction:column;align-items:center;gap:4px;">
+        <div class="wh-arrow">→</div>
+        <div style="background:rgba(200,241,53,.12);border:1px solid rgba(200,241,53,.3);border-radius:8px;padding:8px 14px;font-family:'JetBrains Mono',monospace;font-size:.72rem;color:var(--lime);text-align:center;">ETL<br><span style="font-size:.65rem;color:var(--muted);">Extract Transform Load</span></div>
+        <div class="wh-arrow">→</div>
+      </div>
+      <div class="wh-center">
+        <div class="wh-title">🏭 DATA WAREHOUSE</div>
+        <div class="wh-sub">Historical · Analytical · Multi-source</div>
+      </div>
+      <div style="display:flex;flex-direction:column;align-items:center;gap:4px;">
+        <div class="wh-arrow">→</div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:8px;">
+        <div class="wh-source" style="color:var(--cyan);">📈 Reporting</div>
+        <div class="wh-source" style="color:var(--cyan);">🔍 Analytics</div>
+        <div class="wh-source" style="color:var(--cyan);">⛏️ Data Mining</div>
+      </div>
+    </div>
+
+    <div class="callout cyan" style="margin-top:8px;">
+      <span class="callout-icon">💡</span>
+      <span><strong>Important:</strong> A data warehouse is NOT a copy of your database. It is a <em>brand new database</em> created to hold structured data pulled from multiple sources — ready for analysis by different departments.</span>
+    </div>
+
+    <hr class="div">
+
+    <div style="font-family:'Righteous',cursive;font-size:1.1rem;margin-bottom:14px;">⚔️ Database vs Data Warehouse — Head to Head</div>
+    <div style="overflow-x:auto;">
+      <table class="cmp">
+        <thead>
+          <tr><th>Feature</th><th>🗄️ Database</th><th>🏭 Data Warehouse</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Purpose</td><td>Store current transactions</td><td>Store historical data for analysis</td></tr>
+          <tr><td>Data Type</td><td>Current, operational data</td><td>Historical, summarised data</td></tr>
+          <tr><td>Normalisation</td><td>Normalised (efficient)</td><td>Non-normalised (may have redundancy)</td></tr>
+          <tr><td>Used for</td><td>Day-to-day business processes</td><td>Reports, graphs, business intelligence</td></tr>
+          <tr><td>Access</td><td>Specific transactions</td><td>Multiple departments, analysis tools</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="callout lime" style="margin-top:16px;">
+      <span class="callout-icon">🧠</span>
+      <span><strong>Business Intelligence (BI):</strong> Data warehousing is a key tool in BI — technologies and applications used to improve business decision-making. Think of it as giving a company its own "brain" to look at trends across all its data!</span>
+    </div>
+
+    <button class="btn btn-lime" onclick="go('mining')">Next: Unit 1.3 – Data Mining →</button>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════ -->
+<!-- UNIT 1.3: DATA MINING                      -->
+<!-- ═══════════════════════════════════════════ -->
+<div class="sec" id="sec-mining">
+  <div class="wrap">
+    <div class="sh">⛏️ Unit 1.3: Data Mining</div>
+    <div class="ss">We have huge piles of data — but what does it <em>mean</em>? Data mining turns raw data into powerful knowledge. Think of it as finding gold nuggets in a mountain of rock.</div>
+
+    <div class="card cyan-l">
+      <div class="ct"><span class="ci">⛏️</span>What is Data Mining?</div>
+      <p>Data mining is a process used to <strong>identify trends and patterns</strong> between different sets of data in large databases. This "big data" can dramatically improve decision-making for businesses and governments.</p>
+    </div>
+
+    <div class="callout orange">
+      <span class="callout-icon">🛒</span>
+      <span><strong>Marketing Example:</strong> A company extracts data on customer age, gender and tastes, finds patterns, and builds personalised loyalty campaigns — even predicting which customers might cancel their subscription!</span>
+    </div>
+
+    <hr class="div">
+
+    <div style="font-family:'Righteous',cursive;font-size:1.2rem;margin-bottom:16px;">🔁 The 3-Step Data Mining Process</div>
+
+    <div class="ps-nav">
+      <button class="ps-btn on" onclick="showStep(0,this)">Step 1: Extract Data</button>
+      <button class="ps-btn" onclick="showStep(1,this)">Step 2: Find Patterns</button>
+      <button class="ps-btn" onclick="showStep(2,this)">Step 3: Discover Knowledge</button>
+    </div>
+
+    <div class="ps-step on" id="pstep-0">
+      <div class="card lime-l">
+        <div class="ct"><span class="ci">🎯</span>Step 1: Extract the Relevant Data</div>
+        <p style="margin-bottom:12px;">Large databases contain enormous amounts of data — you only need a small section. Extract <strong>only what's relevant</strong> into a smaller, focused database.</p>
+        <p style="margin-bottom:12px;">This is usually done using <strong>SQL</strong> (Structured Query Language) — a programming language built specifically to query and extract data from databases. You specify:</p>
+        <ul>
+          <li>Which <strong>fields</strong> to extract</li>
+          <li>Which <strong>table</strong> to use</li>
+          <li>What <strong>conditions</strong> (filters) to apply</li>
+        </ul>
+        <div class="callout cyan" style="margin-top:14px;">
+          <span class="callout-icon">🇿🇦</span>
+          <span>Example: Stats SA's General Household Survey database holds data for millions of South Africans. SASSA extracts only records relevant to social grant eligibility from this massive dataset.</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="ps-step" id="pstep-1">
+      <div class="card orange-l">
+        <div class="ct"><span class="ci">🔍</span>Step 2: Look for Patterns in the Data</div>
+        <p style="margin-bottom:12px;">With thousands or millions of records, you <strong>cannot read each one</strong>. Instead, you look for patterns — averages, trends, correlations.</p>
+        <p style="margin-bottom:12px;">For example: You want to know if the Gautrain reduced traffic on the N1 highway. You compare:</p>
+        <ul>
+          <li>Gautrain project planning data from 2014</li>
+          <li>N1 toll gate traffic data from 2019</li>
+          <li>Calculate daily and monthly averages and compare them</li>
+        </ul>
+        <div class="callout pink" style="margin-top:14px;">
+          <span class="callout-icon">📊</span>
+          <span>Facebook apps analyse "friends of friends" comments, textual analysis and online behaviour to find patterns about your emotional state, suggest friends and target you with adverts!</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="ps-step" id="pstep-2">
+      <div class="card purple-l">
+        <div class="ct"><span class="ci">💡</span>Step 3: Discover Knowledge</div>
+        <p style="margin-bottom:12px;">By identifying patterns, you turn overwhelming data into a few <strong>useful, actionable facts</strong>. This is "knowledge" — facts you can base real decisions on rather than guesswork.</p>
+        <p>This knowledge can then be used to:</p>
+        <ul style="margin-top:8px;">
+          <li>Make <strong>informed decisions</strong></li>
+          <li>Develop <strong>smart strategies</strong></li>
+          <li>Create targeted campaigns or government policies</li>
+        </ul>
+        <div class="callout lime" style="margin-top:14px;">
+          <span class="callout-icon">🇿🇦</span>
+          <span><strong>SASSA Example:</strong> By mining GHS data, the government can determine exactly how many households qualify for grants, what budget is needed, and where the poverty threshold should be set.</span>
+        </div>
+      </div>
+    </div>
+
+    <hr class="div">
+
+    <div style="font-family:'Righteous',cursive;font-size:1.1rem;margin-bottom:16px;">🌍 Real-World Data Mining Examples</div>
+    <div class="g2">
+      <div class="card lime-l">
+        <div class="ct"><span class="ci">🇿🇦</span>Government Social Grants (SASSA)</div>
+        <p>Stats SA conducts an annual General Household Survey collecting big data on education, health, housing and food security. Data mining identifies which households qualify for grants and informs the national budget.</p>
+      </div>
+      <div class="card pink-l">
+        <div class="ct"><span class="ci">📘</span>Facebook / Social Media</div>
+        <p>Facebook accumulates personal data over time. Data mining is used to determine your emotional state, suggest friends, detect relationships and target you with specific advertisements — often without your awareness.</p>
+      </div>
+      <div class="card cyan-l">
+        <div class="ct"><span class="ci">🚂</span>Gautrain Traffic Study</div>
+        <p>Researchers mined toll gate and Gautrain ridership data to measure whether the train actually reduced N1 highway traffic — helping decide whether similar systems should be built in Cape Town or Durban.</p>
+      </div>
+      <div class="card orange-l">
+        <div class="ct"><span class="ci">🛍️</span>Amazon / E-Commerce</div>
+        <p>Sales data is mined by product category, country and time of day to personalise recommendations, adjust prices dynamically and predict what customers will buy next — before they even know themselves!</p>
+      </div>
+    </div>
+
+    <button class="btn btn-lime" onclick="go('caring')">Next: Unit 1.4 – Caring for Data →</button>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════ -->
+<!-- UNIT 1.4: CARING FOR DATA                  -->
+<!-- ═══════════════════════════════════════════ -->
+<div class="sec" id="sec-caring">
+  <div class="wrap">
+    <div class="sh">🔐 Unit 1.4: Caring for &amp; Managing Data</div>
+    <div class="ss">Data is incredibly valuable — but also fragile. Learn what makes data valuable, and the 7 tools used to protect it. Click each shield to reveal the details!</div>
+
+    <div class="card cyan-l">
+      <div class="ct"><span class="ci">💎</span>The Value of Data &amp; Metadata</div>
+      <p style="margin-bottom:14px;">For data to be valuable, ask yourself: <em>Will I or anyone else ever actually use this data?</em> Only data that will be used adds value — the rest just wastes storage.</p>
+      <p>Quality data must meet all five of these characteristics:</p>
+      <div style="overflow-x:auto;margin-top:14px;">
+        <table class="cmp">
+          <thead><tr><th>Characteristic</th><th>What it means</th></tr></thead>
+          <tbody>
+            <tr><td>✅ Accurate</td><td>Data must be correct and precise</td></tr>
+            <tr><td>🔄 Consistent</td><td>Data shouldn't contradict itself across the database</td></tr>
+            <tr><td>📅 Current</td><td>Data must be up to date and relevant</td></tr>
+            <tr><td>📋 Complete</td><td>No gaps or missing fields that make data misleading</td></tr>
+            <tr><td>🎯 Relevant</td><td>Useful to the people who need to use it</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <hr class="div">
+
+    <div style="font-family:'Righteous',cursive;font-size:1.2rem;margin-bottom:8px;">🛡️ 7 Ways to Protect Your Database</div>
+    <div style="color:var(--muted);font-size:.88rem;margin-bottom:18px;">Click any protection method to see how it works!</div>
+
+    <div class="shield-grid">
+      <div class="shield-card" onclick="expandShield(this)">
+        <span class="shield-icon">✔️</span>
+        <div class="shield-name" style="color:var(--lime);">Data Validation</div>
+        <div class="shield-desc">Checks data before it enters the database</div>
+        <div class="shield-expanded">Ensures data is accurate, in the correct format and of the correct type before it's saved. Example: Checking that an ID number is exactly 13 digits long. Also protects against SQL injection attacks!</div>
+      </div>
+      <div class="shield-card" onclick="expandShield(this)">
+        <span class="shield-icon">🔎</span>
+        <div class="shield-name" style="color:var(--cyan);">Data Verification</div>
+        <div class="shield-desc">Manual checking that data is correct</div>
+        <div class="shield-expanded"><strong>Full verification:</strong> Every entry is manually checked (very thorough but slow).<br><strong>Sample verification:</strong> A random sample is checked for systematic errors (faster but can miss small mistakes).</div>
+      </div>
+      <div class="shield-card" onclick="expandShield(this)">
+        <span class="shield-icon">🏗️</span>
+        <div class="shield-name" style="color:var(--orange);">Data Integrity</div>
+        <div class="shield-desc">Built-in DBMS controls to keep data reliable</div>
+        <div class="shield-expanded">Refers to the reliability, accuracy and trustworthiness of data over its entire lifecycle. DBMSs have built-in integrity controls including validation, access control, and automatic maintenance processes.</div>
+      </div>
+      <div class="shield-card" onclick="expandShield(this)">
+        <span class="shield-icon">📋</span>
+        <div class="shield-name" style="color:var(--pink);">Logging Changes</div>
+        <div class="shield-desc">Records who changed what and when</div>
+        <div class="shield-expanded">Creates an <strong>audit trail</strong> recording exactly:<br>• <strong>Who</strong> made the changes<br>• <strong>What</strong> the user changed<br>• <strong>When</strong> they made the changes<br>Deters sabotage and helps solve problems after they occur.</div>
+      </div>
+      <div class="shield-card" onclick="expandShield(this)">
+        <span class="shield-icon">🏭</span>
+        <div class="shield-name" style="color:var(--purple);">Data Warehousing</div>
+        <div class="shield-desc">Combining data can detect corruption</div>
+        <div class="shield-expanded">Warehouses make incorrect entries and data corruption more visible through analysis. They can also be used to <strong>recover critical data</strong> if it is deleted or corrupted — but must be protected just as securely as the original database!</div>
+      </div>
+      <div class="shield-card" onclick="expandShield(this)">
+        <span class="shield-icon">🔑</span>
+        <div class="shield-name" style="color:var(--green);">Access Control</div>
+        <div class="shield-desc">Controls who can see and change what</div>
+        <div class="shield-expanded">Three layers of access control:<br>• <strong>Passwords</strong> — only the owner can log in<br>• <strong>User rights</strong> — determines which tables/fields a user can access or modify<br>• <strong>Database security</strong> — prevents outside access through other means</div>
+      </div>
+      <div class="shield-card" onclick="expandShield(this)">
+        <span class="shield-icon">🪞</span>
+        <div class="shield-name" style="color:var(--lime);">Parallel Data Sets</div>
+        <div class="shield-desc">Backup copies to catch corruption</div>
+        <div class="shield-expanded">The database is compared at regular intervals to a <strong>perfect copy (parallel data set)</strong>. Differences reveal corruption or deletion. YouTube, for example, splits its database into smaller pieces with multiple backups of each — so no single crash can destroy everything!</div>
+      </div>
+    </div>
+
+    <div class="callout lime">
+      <span class="callout-icon">🏦</span>
+      <span><strong>Think about it:</strong> Every cent in your bank account is stored in a database connected to the internet. Banks use ALL seven of these protection methods simultaneously — that's how seriously they take data security!</span>
+    </div>
+
+    <button class="btn btn-lime" onclick="go('quiz')">Ready? Take the Quiz! 🎯</button>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════ -->
+<!-- QUIZ                                        -->
+<!-- ═══════════════════════════════════════════ -->
+<div class="sec" id="sec-quiz">
+  <div class="wrap">
+    <div class="sh">🎯 Knowledge Check — All 4 Units</div>
+    <div class="ss">8 questions covering everything in Chapter 1. Think carefully — some are tricky!</div>
+
+    <div class="score-banner" id="scoreBanner">
+      <div class="score-big" id="scoreNum">0/8</div>
+      <p style="color:var(--muted);margin-top:8px;" id="scoreMsg">Finish the quiz to see your result!</p>
+    </div>
+
+    <!-- Q1 -->
+    <div class="qbox" data-c="b">
+      <div class="qtext">1. Which of the following is an example of <strong>invisible online data collection</strong>?</div>
+      <div class="qopts">
+        <button class="qopt" onclick="ans(this,'a','b')">A) Filling in a school registration form online</button>
+        <button class="qopt" onclick="ans(this,'b','b')">B) YouTube recording which videos you watch and for how long</button>
+        <button class="qopt" onclick="ans(this,'c','b')">C) Swiping your Gautrain card at the gate</button>
+        <button class="qopt" onclick="ans(this,'d','b')">D) Using a digital sensor to measure room temperature</button>
+      </div>
+      <div class="qfb" id="f1"></div>
+    </div>
+
+    <!-- Q2 -->
+    <div class="qbox" data-c="c">
+      <div class="qtext">2. <strong>RFID</strong> stands for…</div>
+      <div class="qopts">
+        <button class="qopt" onclick="ans(this,'a','c')">A) Remote Frequency Identification Device</button>
+        <button class="qopt" onclick="ans(this,'b','c')">B) Radio Frequency Identification Data</button>
+        <button class="qopt" onclick="ans(this,'c','c')">C) Radio Frequency Identification</button>
+        <button class="qopt" onclick="ans(this,'d','c')">D) Real-time Frequency Identification</button>
+      </div>
+      <div class="qfb" id="f2"></div>
+    </div>
+
+    <!-- Q3 -->
+    <div class="qbox" data-c="a">
+      <div class="qtext">3. What happens when a bank transfer <strong>fails halfway</strong> through processing?</div>
+      <div class="qopts">
+        <button class="qopt" onclick="ans(this,'a','a')">A) The entire transaction is rolled back — all steps are undone</button>
+        <button class="qopt" onclick="ans(this,'b','a')">B) Only the failed step is repeated</button>
+        <button class="qopt" onclick="ans(this,'c','a')">C) The money is held in a buffer account until retried</button>
+        <button class="qopt" onclick="ans(this,'d','a')">D) The transaction completes with a partial transfer</button>
+      </div>
+      <div class="qfb" id="f3"></div>
+    </div>
+
+    <!-- Q4 -->
+    <div class="qbox" data-c="d">
+      <div class="qtext">4. A data warehouse stores data in a <strong>non-normalised</strong> way because…</div>
+      <div class="qopts">
+        <button class="qopt" onclick="ans(this,'a','d')">A) It's cheaper to store data that way</button>
+        <button class="qopt" onclick="ans(this,'b','d')">B) It makes the database faster for daily transactions</button>
+        <button class="qopt" onclick="ans(this,'c','d')">C) It prevents hackers from accessing the data</button>
+        <button class="qopt" onclick="ans(this,'d','d')">D) It makes the data more available and ready for analysis</button>
+      </div>
+      <div class="qfb" id="f4"></div>
+    </div>
+
+    <!-- Q5 -->
+    <div class="qbox" data-c="b">
+      <div class="qtext">5. What is the <strong>correct order</strong> of the data mining process?</div>
+      <div class="qopts">
+        <button class="qopt" onclick="ans(this,'a','b')">A) Find patterns → Extract data → Discover knowledge</button>
+        <button class="qopt" onclick="ans(this,'b','b')">B) Extract data → Find patterns → Discover knowledge</button>
+        <button class="qopt" onclick="ans(this,'c','b')">C) Discover knowledge → Extract data → Find patterns</button>
+        <button class="qopt" onclick="ans(this,'d','b')">D) Extract data → Discover knowledge → Find patterns</button>
+      </div>
+      <div class="qfb" id="f5"></div>
+    </div>
+
+    <!-- Q6 -->
+    <div class="qbox" data-c="c">
+      <div class="qtext">6. An <strong>audit trail</strong> records which THREE things?</div>
+      <div class="qopts">
+        <button class="qopt" onclick="ans(this,'a','c')">A) Who made changes, why changes were made, what changed</button>
+        <button class="qopt" onclick="ans(this,'b','c')">B) What changed, when it changed, why it was changed</button>
+        <button class="qopt" onclick="ans(this,'c','c')">C) Who made changes, what they changed, when they changed it</button>
+        <button class="qopt" onclick="ans(this,'d','c')">D) Who made changes, where they were, how they did it</button>
+      </div>
+      <div class="qfb" id="f6"></div>
+    </div>
+
+    <!-- Q7 -->
+    <div class="qbox" data-c="a">
+      <div class="qtext">7. <strong>Data validation</strong> refers to…</div>
+      <div class="qopts">
+        <button class="qopt" onclick="ans(this,'a','a')">A) Checking if data is accurate, in the correct format and of the correct type before it is saved</button>
+        <button class="qopt" onclick="ans(this,'b','a')">B) Manually reading and checking every piece of data entered</button>
+        <button class="qopt" onclick="ans(this,'c','a')">C) Comparing the database to a backup copy at intervals</button>
+        <button class="qopt" onclick="ans(this,'d','a')">D) Limiting which users can access certain tables</button>
+      </div>
+      <div class="qfb" id="f7"></div>
+    </div>
+
+    <!-- Q8 -->
+    <div class="qbox" data-c="d">
+      <div class="qtext">8. Which of the following scenarios does <strong>NOT</strong> need a database?</div>
+      <div class="qopts">
+        <button class="qopt" onclick="ans(this,'a','d')">A) Storing the credentials of all Gmail accounts</button>
+        <button class="qopt" onclick="ans(this,'b','d')">B) Storing all the webpages of a large website</button>
+        <button class="qopt" onclick="ans(this,'c','d')">C) Storing all the information about a business's inventory</button>
+        <button class="qopt" onclick="ans(this,'d','d')">D) Backing up personal files on your own computer</button>
+      </div>
+      <div class="qfb" id="f8"></div>
+    </div>
+
+    <div style="margin-top:12px;display:flex;gap:12px;flex-wrap:wrap;">
+      <button class="btn btn-out" onclick="resetQuiz()">🔄 Reset Quiz</button>
+      <button class="btn btn-lime" onclick="go('summary')">View Summary 📋</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════ -->
+<!-- SUMMARY                                    -->
+<!-- ═══════════════════════════════════════════ -->
+<div class="sec" id="sec-summary">
+  <div class="wrap">
+    <div class="sh">📋 Chapter 1 Summary</div>
+    <div class="ss">Everything you need for your test — one screen, no scrolling through a textbook!</div>
+
+    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px;margin-bottom:28px;">
+      <div class="sum-item">
+        <div class="sum-label">Unit 1.1</div>
+        <div class="sum-title">📋 Data Collection Methods</div>
+        <p>Forms · Tags/RFID · Digital Sensors · Invisible Online Collection · Transaction Tracking · Location-Based Data</p>
+      </div>
+      <div class="sum-item">
+        <div class="sum-label">Unit 1.2</div>
+        <div class="sum-title">🏭 Data Warehousing</div>
+        <p>Technique for storing data from multiple DBs in a non-normalised way for analysis. ≠ backup — it's a new DB. Used for BI, reports and analytics.</p>
+      </div>
+      <div class="sum-item">
+        <div class="sum-label">Unit 1.3</div>
+        <div class="sum-title">⛏️ Data Mining Process</div>
+        <p>1. Extract relevant data (using SQL)<br>2. Find patterns<br>3. Discover knowledge → make decisions</p>
+      </div>
+      <div class="sum-item">
+        <div class="sum-label">Unit 1.4</div>
+        <div class="sum-title">🔐 Protecting Data</div>
+        <p>Validation · Verification · Integrity · Logging (audit trail) · Warehousing · Access Control · Parallel Data Sets</p>
+      </div>
+    </div>
+
+    <div class="card orange-l" style="margin-bottom:20px;">
+      <div class="ct"><span class="ci">🔑</span>Must-Know Definitions</div>
+      <div style="display:flex;flex-direction:column;gap:10px;margin-top:6px;font-size:.88rem;">
+        <div><strong style="color:var(--lime);">RFID</strong> — Radio Frequency Identification. Tiny chips scanned to add data to databases automatically.</div>
+        <div><strong style="color:var(--cyan);">Cookie</strong> — A message from a web server stored in your browser. Sent back each time you revisit, identifying you.</div>
+        <div><strong style="color:var(--orange);">Transaction Tracking</strong> — Data automatically recorded when you pay by card or use a loyalty card.</div>
+        <div><strong style="color:var(--pink);">Data Warehouse</strong> — A new database created by pulling data from multiple sources; stored non-normalised for analysis.</div>
+        <div><strong style="color:var(--purple);">Data Mining</strong> — The process of finding patterns and knowledge in large datasets to support decision-making.</div>
+        <div><strong style="color:var(--green);">Audit Trail</strong> — A log of who changed what and when in a database (created by logging changes).</div>
+        <div><strong style="color:var(--lime);">Parallel Data Set</strong> — A perfect backup copy of a database; compared at intervals to detect corruption or loss.</div>
+        <div><strong style="color:var(--cyan);">Data Validation</strong> — Automated check that data is correct, right format, right type BEFORE saving.</div>
+        <div><strong style="color:var(--orange);">Data Verification</strong> — Manual check (full or sample) to confirm data is correct AFTER saving.</div>
+      </div>
+    </div>
+
+    <div class="card pink-l" style="margin-bottom:20px;">
+      <div class="ct"><span class="ci">🆚</span>Key Distinctions Examiners Love</div>
+      <div style="overflow-x:auto;margin-top:8px;">
+        <table class="cmp">
+          <thead><tr><th>Concept A</th><th>vs</th><th>Concept B</th></tr></thead>
+          <tbody>
+            <tr><td><strong style="color:var(--lime);">Database</strong> — current transactions, normalised</td><td>⚔️</td><td><strong style="color:var(--cyan);">Data Warehouse</strong> — historical, non-normalised, for analysis</td></tr>
+            <tr><td><strong style="color:var(--orange);">Data Validation</strong> — automated, BEFORE saving</td><td>⚔️</td><td><strong style="color:var(--pink);">Data Verification</strong> — manual, AFTER saving</td></tr>
+            <tr><td><strong style="color:var(--purple);">Static location data</strong> — maps, roads (fixed)</td><td>⚔️</td><td><strong style="color:var(--green);">Non-static location data</strong> — GPS tracking (moving)</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div style="text-align:center;margin-top:30px;">
+      <div style="font-family:'Righteous',cursive;font-size:1.4rem;margin-bottom:10px;">🎉 Chapter 1 Complete!</div>
+      <p style="color:var(--muted);margin-bottom:22px;">You've covered all four units of Chapter 1: Database Management.<br>Now go ace that test!</p>
+      <button class="btn btn-lime" onclick="go('quiz')">Retry the Quiz 🎯</button>
+      <button class="btn btn-out" onclick="go('intro')" style="margin-left:12px;">Start Over 🏠</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ── NAV ──
+const secs=['intro','collection','warehousing','mining','caring','quiz','summary'];
+const progs=[14,28,43,57,71,85,100];
+
+function go(id){
+  secs.forEach((s,i)=>{
+    document.getElementById('sec-'+s).classList.toggle('on',s===id);
+    document.querySelectorAll('.ntab')[i].classList.toggle('on',s===id);
+  });
+  document.getElementById('pf').style.width=progs[secs.indexOf(id)]+'%';
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+// ── DATA COLLECTION DETAIL PANELS ──
+const details={
+  forms:{
+    icon:'📝',title:'Web Forms',
+    body:`A <strong>web form</strong> is an online interactive page that allows user input — the digital version of a paper form. They contain GUI components like checkboxes, combo boxes, drop-down lists, text boxes and buttons.<br><br>Web designers use programmed objects, functions and methods to create sophisticated forms for banking, shopping, job applications and school enrolment. They <strong>limit paperwork</strong> and favour online documentation.<br><br><em>Example:</em> When you apply online for a bursary, the form automatically saves your data to the institution's database.`
+  },
+  rfid:{
+    icon:'📡',title:'Tags & RFID',
+    body:`<strong>RFID</strong> (Radio Frequency Identification) chips are tiny chips — like a phone SIM card — that store a few kilobytes of info. When scanned, the info is read and can be added directly to a database.<br><br><strong>SA Examples:</strong><br>• Gautrain tap card — each trip is recorded and fare deducted<br>• E-toll gantry — cameras + RFID automatically record your car and generate a monthly invoice<br>• Conference tickets — RFID chip opens the gate and logs your attendance<br>• Shop inventory — when an item is purchased, it's automatically removed from stock<br><br><strong>Digital Sensors</strong> work similarly — detecting temperature, motion, humidity or light and transmitting that data electronically.`
+  },
+  sensor:{
+    icon:'🌡️',title:'Digital Sensors',
+    body:`A <strong>digital sensor</strong> is an electronic or electrochemical sensor where data conversion and transmission are done digitally.<br><br>Sensors detect: <em>temperature, distance, humidity, light, motion, pressure, electrical signals, magnetic energy</em>.<br><br>Examples:<br>• Smart home devices that detect when a door opens<br>• Weather stations collecting temperature and humidity<br>• Motion detectors in security systems<br>• Wireless tags that alert when a freezer exceeds a temperature limit<br><br>All this sensor data flows automatically into databases for monitoring and analysis.`
+  },
+  invisible:{
+    icon:'👻',title:'Invisible Online Data Collection',
+    body:`Databases form the heart (or memory) of the internet. Websites like YouTube, Facebook and Wikipedia automatically store everything you do — status updates, likes, watches, searches — in their databases.<br><br><strong>Cookies:</strong> A message from a web server stored in your browser. Each time you revisit the site, your browser sends the cookie back — identifying you and customising your experience.<br><br><strong>Advertising:</strong> Companies track your browsing, clicks, and time-on-page across billions of users to create personalised ads. This requires massive databases and automated tracking software.<br><br>You may receive a credit card statement or phone bill at the end of the month — both are <em>automatically generated reports</em> from the service provider's database.`
+  },
+  transaction:{
+    icon:'💳',title:'Transaction Tracking',
+    body:`<strong>Transaction data</strong> (type, store, employee, customer info, payment) is sent from stores to the corporate database automatically when you swipe your card.<br><br>Data is stored on:<br>• Credit cards<br>• Store cards (Jet, Edgars, Woolworths)<br>• Loyalty cards (Clicks ClubCard, Pick 'n Pay SmartShopper)<br><br><strong>Benefits:</strong> Consumer safety, fraud detection, personalised offers, browsing history enhancement.<br><strong>Disadvantage:</strong> Unauthorised use of your personal information.<br><br>Every banking transfer also uses <strong>transaction processing</strong> — multiple DB steps grouped together. If any step fails, the <em>entire transaction rolls back</em> — protecting you from money "disappearing" mid-transfer.`
+  },
+  location:{
+    icon:'📍',title:'Location-Based Data',
+    body:`Location-based data shows where things are — on a map.<br><br><strong>Static:</strong> Fixed data — roads, street names, shops, government buildings, military facilities.<br><strong>Non-static:</strong> Moving data — aeroplanes, stolen vehicles, GPS tracking of pets, rhinos, personal devices.<br><br><strong>Location-Based Services (LBS)</strong> combine software + location databases to deliver services:<br>• Uber — finds the nearest driver to you<br>• Food delivery apps — deliver to your GPS location<br>• Weather apps — shows the weather specifically for your area<br>• Pokémon GO — places characters at real-world GPS coordinates<br>• Google Maps — finds your best route<br><br>The technology used: <strong>GPS (Geographic Positioning System)</strong>.`
+  }
+};
+
+function flipCard(el,key){
+  const d=details[key];
+  const panel=document.getElementById('detailPanel');
+  const content=document.getElementById('detailContent');
+  content.innerHTML=`<div class="ct"><span class="ci">${d.icon}</span>${d.title}</div><p style="color:#9bb8d8;line-height:1.75;">${d.body}</p>`;
+  panel.style.display='block';
+  panel.scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+
+// ── DATA MINING STEPPER ──
+function showStep(idx,btn){
+  document.querySelectorAll('.ps-step').forEach((s,i)=>s.classList.toggle('on',i===idx));
+  document.querySelectorAll('.ps-btn').forEach((b,i)=>b.classList.toggle('on',i===idx));
+}
+
+// ── SHIELD CARDS ──
+function expandShield(card){
+  const exp=card.querySelector('.shield-expanded');
+  const isOpen=exp.style.display==='block';
+  document.querySelectorAll('.shield-expanded').forEach(e=>e.style.display='none');
+  exp.style.display=isOpen?'none':'block';
+}
+
+// ── QUIZ ──
+const fbs={
+  1:{r:'✅ Correct! Invisible online collection happens automatically without requiring your input — YouTube logs exactly what you watch.',w:'❌ Not quite. Invisible online collection means data captured automatically without your knowledge — like YouTube tracking your watch time.'},
+  2:{r:'✅ Correct! RFID = Radio Frequency Identification — tiny chips that transmit data when scanned.',w:'❌ Incorrect. RFID stands for Radio Frequency Identification — the technology used in Gautrain cards and e-toll gantries.'},
+  3:{r:'✅ Correct! If any step fails, the entire transaction is rolled back — like it never happened — protecting both parties.',w:'❌ Incorrect. Transaction processing works on an "all or nothing" rule — if any step fails, the entire transaction is rolled back.'},
+  4:{r:'✅ Correct! Non-normalised storage means some redundancy, but it makes data easier to analyse and query across sources.',w:'❌ Incorrect. Data is stored non-normalised in a warehouse to make it more available and ready for analysis across departments.'},
+  5:{r:'✅ Correct! Extract → Find patterns → Discover knowledge — always in that order!',w:'❌ Incorrect. The correct order is: 1) Extract relevant data, 2) Look for patterns, 3) Discover knowledge.'},
+  6:{r:'✅ Correct! Audit trails record WHO, WHAT, and WHEN — not why.',w:'❌ Incorrect. An audit trail records: who made changes, what they changed, and when — not the reason why.'},
+  7:{r:'✅ Correct! Data validation is an automatic check BEFORE data is saved — ensuring it\'s the right format and type.',w:'❌ Incorrect. Data validation checks data is accurate, correct format and correct type BEFORE it is allowed into the database.'},
+  8:{r:'✅ Correct! Backing up personal files on your own computer doesn\'t require a database — a file system is sufficient.',w:'❌ Incorrect. Backing up personal files on your own computer doesn\'t require a database — a file structure is sufficient.'}
+};
+
+let answered={},score=0;
+
+function ans(btn,chosen,correct){
+  const qDiv=btn.closest('.qbox');
+  const idx=Array.from(document.querySelectorAll('.qbox')).indexOf(qDiv)+1;
+  if(answered[idx])return;
+  answered[idx]=true;
+  const opts=qDiv.querySelectorAll('.qopt');
+  opts.forEach(o=>o.disabled=true);
+  const right=chosen===correct;
+  btn.classList.add(right?'right':'wrong');
+  if(!right) opts.forEach(o=>{if(o.getAttribute('onclick').includes(`'${correct}'`))o.classList.add('right');});
+  const fb=document.getElementById('f'+idx);
+  fb.textContent=fbs[idx][right?'r':'w'];
+  fb.className='qfb show '+(right?'right':'wrong');
+  if(right)score++;
+  if(Object.keys(answered).length===8){
+    const ban=document.getElementById('scoreBanner');
+    ban.classList.add('show');
+    document.getElementById('scoreNum').textContent=score+'/8';
+    const pct=Math.round(score/8*100);
+    document.getElementById('scoreMsg').textContent=pct>=80?'🏆 Outstanding! You\'ve mastered Chapter 1!':pct>=60?'👍 Good work! Review the sections you found tricky.':'📖 Keep going! Revisit the lesson sections and try again.';
+    ban.scrollIntoView({behavior:'smooth',block:'nearest'});
+  }
+}
+
+function resetQuiz(){
+  answered={};score=0;
+  document.querySelectorAll('.qopt').forEach(o=>{o.classList.remove('right','wrong');o.disabled=false;});
+  document.querySelectorAll('.qfb').forEach(f=>{f.className='qfb';f.textContent='';});
+  document.getElementById('scoreBanner').classList.remove('show');
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+</script>
+</body>
+</html>
